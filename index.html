@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <meta name="theme-color" content="#f4c84b" />
+    <title>字阵守卫</title>
+    <link rel="stylesheet" href="./style.css?v=20260721-7" />
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-kicker">文字射击</span>
+          <strong>字阵守卫</strong>
+        </div>
+
+        <div class="level-stamp" aria-label="当前章节">
+          <span>章节</span>
+          <b id="levelValue">01</b>
+        </div>
+
+        <div class="progress-block">
+          <div class="progress-copy">
+            <span>清场进度</span>
+            <b id="progressText">0%</b>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="stats">
+          <span class="stat" title="生命"><i class="heart">命</i><b id="healthValue">3</b></span>
+          <span class="stat diamond-stat" title="钻石"><i class="diamond">◆</i><b id="diamondValue">4</b></span>
+          <span class="stat chest-stat" title="宝箱"><i class="mini-chest">箱</i><b id="chestValue">0</b></span>
+          <button id="armoryButton" class="armory-button" type="button">武器库</button>
+          <button id="chapterButton" class="armory-button chapter-button" type="button">章节</button>
+          <button id="dailyButton" class="armory-button daily-button" type="button">每日</button>
+        </div>
+      </header>
+
+      <section id="stage" class="stage">
+        <canvas id="gameCanvas" aria-label="字阵守卫游戏区域"></canvas>
+
+        <div class="arena-label" aria-hidden="true">
+          <span>字阵边界</span>
+          <b>别让“怪”字越线</b>
+        </div>
+
+        <div id="weaponBadge" class="weapon-badge">
+          <span id="equippedWeaponGlyph">弩</span>
+          <div><small>当前武器</small><b id="equippedWeaponName">木字弩</b></div>
+          <em id="equippedWeaponLevel">壹阶</em>
+        </div>
+
+        <div class="wave-badge" aria-live="polite">
+          <small>敌军波次</small>
+          <b><span id="waveValue">0</span>/<span id="waveTotalValue">3</span></b>
+        </div>
+
+        <div id="chapterBadge" class="chapter-badge">
+          <small>当前战场</small>
+          <b id="chapterName">赤壁</b>
+        </div>
+
+        <div id="bossBar" class="boss-bar" hidden>
+          <div><span id="bossName">赤焰都督</span><b id="bossHpText">100%</b></div>
+          <i><em id="bossHpFill"></em></i>
+        </div>
+
+        <div class="chest-timer" aria-live="polite">
+          <small id="chestTimerLabel">宝箱驻留</small>
+          <b id="chestTimerValue">02:00</b>
+        </div>
+
+        <div id="weaponSlots" class="weapon-slots" aria-label="齐射武器组"></div>
+
+        <div id="toast" class="toast" aria-live="polite"></div>
+
+        <div id="startPanel" class="panel start-panel">
+          <div class="panel-burst">兵</div>
+          <p class="eyebrow">一字成军</p>
+          <h1>以“兵”为阵，<br />以“弹”破敌！</h1>
+          <p class="panel-copy">从赤壁到云梦泽，再战虎牢关。四件武器会按照各自射速交错开火，每章终局都有一名拥有特殊技能的强大 Boss。</p>
+          <div class="key-guide">
+            <span><kbd>A</kbd><kbd>←</kbd> 左移</span>
+            <span><kbd>D</kbd><kbd>→</kbd> 右移</span>
+            <span><kbd>空格</kbd> 发射</span>
+            <span><kbd>四槽</kbd> 同时齐射</span>
+          </div>
+          <button id="startButton" class="primary-button" type="button">列阵出击 <span>→</span></button>
+        </div>
+
+        <aside id="dailyPanel" class="daily-panel" hidden aria-label="每日进度">
+          <div class="daily-head"><div><p class="eyebrow">每日进度</p><h2>签到 · 在线 · 任务</h2></div><button id="closeDailyButton" class="close-button" type="button" aria-label="关闭每日面板">×</button></div>
+          <div class="daily-grid">
+            <section class="daily-card checkin-card"><div class="daily-card-head"><span class="daily-icon">签</span><div><b>今日签到</b><small id="checkinStreak">连续签到 0 天</small></div></div><p>每天登录领取钻石，连续签到会有额外奖励。</p><button id="checkinButton" class="daily-action" type="button">领取今日签到</button></section>
+            <section class="daily-card online-card"><div class="daily-card-head"><span class="daily-icon">时</span><div><b>在线时长</b><small id="onlineTimeText">今日在线 00:00</small></div></div><div class="daily-progress"><i id="onlineProgressFill"></i></div><p id="onlineRewardText">在线 5 分钟可领取 3 钻石</p><button id="onlineRewardButton" class="daily-action" type="button">领取时长奖励</button></section>
+            <section class="daily-card task-card"><div class="daily-card-head"><span class="daily-icon">任</span><div><b>每日任务</b><small>完成任务领取奖励</small></div></div><div id="dailyTaskList" class="daily-task-list"></div></section>
+          </div>
+        </aside>
+
+        <aside id="chapterPanel" class="chapter-panel" hidden aria-label="章节选择">
+          <div class="daily-head"><div><p class="eyebrow">章节地图</p><h2>选择章节</h2></div><button id="closeChapterButton" class="close-button" type="button" aria-label="关闭章节面板">×</button></div>
+          <p class="chapter-panel-copy">每章拥有独立场景与妖王。通关当前章节后，会解锁下一章，并领取一件新的战场武器。</p>
+          <div id="chapterGrid" class="chapter-grid"></div>
+        </aside>
+
+        <div id="levelPanel" class="panel level-panel" hidden>
+          <p class="eyebrow">字阵告捷</p>
+          <h2>第 <span id="clearedLevel">1</span> 章通过</h2>
+          <div class="reward-row">
+            <div class="score-ticket">
+              <span>通关钻石</span>
+              <b>◆ <span id="diamondReward">0</span></b>
+            </div>
+            <div class="score-ticket unlock-ticket">
+              <span>完成波次</span>
+              <b id="unlockedWeapon">全部清空</b>
+            </div>
+          </div>
+          <div class="panel-actions">
+            <button id="levelArmoryButton" class="secondary-button" type="button">查看武器</button>
+            <button id="nextLevelButton" class="primary-button" type="button">下一章 <span>→</span></button>
+          </div>
+        </div>
+
+        <div id="gameOverPanel" class="panel gameover-panel" hidden>
+          <p class="eyebrow danger">字阵失守</p>
+          <h2>“兵”败不气馁</h2>
+          <p class="panel-copy">去武器库换一件武器或开启宝箱升级，再重新挑战本关。</p>
+          <div class="panel-actions">
+            <button id="gameOverArmoryButton" class="secondary-button" type="button">武器库</button>
+            <button id="restartButton" class="primary-button" type="button">重试本关 <span>↻</span></button>
+          </div>
+        </div>
+
+        <aside id="armoryPanel" class="armory-panel" hidden aria-label="武器库">
+          <div class="armory-head">
+            <div>
+              <p class="eyebrow">兵器谱</p>
+              <h2>选择与升级武器</h2>
+            </div>
+            <div class="armory-head-actions">
+              <button id="enterBattleButton" class="enter-battle-button" type="button">进入战场 →</button>
+              <button id="closeArmoryButton" class="close-button" type="button" aria-label="关闭武器库">×</button>
+            </div>
+          </div>
+
+          <section class="loadout-workbench">
+            <div class="loadout-title">
+              <span>出战编队</span>
+              <small>先在下方选择武器，再点击框位装入；第一格为首发</small>
+            </div>
+            <div id="armoryLoadout" class="armory-loadout"></div>
+          </section>
+
+          <section id="generalPage" class="general-workbench general-page" hidden>
+            <div class="loadout-title"><span>武将助阵 · 每名占两格将位</span><small>最多选择两名武将；装备对应专武时获得更高伤害，普通武器也会获得少量加成</small></div>
+            <div id="generalGrid" class="general-grid"></div>
+            <div class="general-arsenal-title"><b>武将兵器库</b><small>先点击上方武将，再点击下方已获得兵器进行装备；专武全局唯一</small></div>
+            <div id="generalWeaponGrid" class="general-weapon-grid"></div>
+            <button id="removeGeneralWeaponButton" class="remove-general-weapon" type="button">卸下当前武将兵器</button>
+          </section>
+
+          <div class="chest-workbench chest-shop">
+            <div class="shop-chest sealed-chest"><i>封</i><div><small>战场封印宝箱</small><b>局内免费开启</b><p>击碎后直接选择词条或获得新武器</p></div><em>无需钻石</em></div>
+            <button id="openClassicChestButton" class="shop-chest classic-chest" type="button"><i>典</i><div><small>经典宝箱</small><b>碎片与中下品词条</b><p>少量概率获得新武器</p></div><em>◆ 3</em></button>
+            <button id="openSupremeChestButton" class="shop-chest supreme-chest" type="button"><i>尊</i><div><small>至尊宝箱</small><b>上品词条与新武器</b><p>奖励数量和品质更高</p></div><em>◆ 8</em></button>
+          </div>
+
+          <div id="chestResult" class="chest-result" aria-live="polite">
+            先选择一件武器，再开启经典或至尊宝箱
+          </div>
+
+          <div class="armory-tabs">
+            <button id="weaponPageTab" class="armory-tab active" type="button">武器库</button>
+            <button id="generalPageTab" class="armory-tab" type="button">武将页</button>
+          </div>
+
+          <div id="weaponPage" class="armory-body">
+            <div class="weapon-library">
+              <div class="library-label"><b>全部兵器</b><span>上下滑动浏览</span></div>
+              <div id="weaponGrid" class="weapon-grid"></div>
+            </div>
+            <section id="weaponDetail" class="weapon-detail"></section>
+          </div>
+        </aside>
+
+        <section id="lootChoicePanel" class="loot-choice-panel" hidden aria-label="封印宝箱奖励选择">
+          <div class="loot-choice-head"><span>封印已破</span><h2 id="lootChoiceTitle">选择一项局内词条</h2><p>奖励立即生效，本次选择无法撤回</p></div>
+          <div id="lootChoiceGrid" class="loot-choice-grid"></div>
+        </section>
+
+        <div class="touch-controls" aria-label="触屏控制">
+          <button id="leftButton" class="touch-button move-button" type="button" aria-label="向左移动">←</button>
+          <button id="shootButton" class="touch-button shoot-button" type="button" aria-label="发射"><span>弹</span></button>
+          <button id="rightButton" class="touch-button move-button" type="button" aria-label="向右移动">→</button>
+        </div>
+      </section>
+
+      <footer class="footer-tip">
+        <span class="live-dot"></span>
+        <p><b>战术提示</b> 四件武器按独立频率交错开火；注意章节 Boss 的技能预警。</p>
+        <button id="soundButton" class="sound-button" type="button" aria-label="切换声音">声音：开</button>
+      </footer>
+    </main>
+
+    <script src="./game.js?v=20260721-7"></script>
+  </body>
+</html>
