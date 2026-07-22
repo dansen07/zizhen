@@ -1,0 +1,8 @@
+{
+  "description": "字阵守卫 TapTap 小游戏版",
+  "setting": {
+    "es6": true,
+    "minified": false,
+    "urlCheck": true
+  }
+}
